@@ -1,0 +1,34 @@
+[
+  {
+    "id": "account",
+    "name": "アカウント/パスワード"
+  },
+  {
+    "id": "pc",
+    "name": "PC/端末"
+  },
+  {
+    "id": "network",
+    "name": "ネットワーク/VPN"
+  },
+  {
+    "id": "m365",
+    "name": "Microsoft 365（Outlook/Teams/OneDrive）"
+  },
+  {
+    "id": "print",
+    "name": "プリンタ/周辺機器"
+  },
+  {
+    "id": "security",
+    "name": "セキュリティ"
+  },
+  {
+    "id": "apps",
+    "name": "業務アプリ"
+  },
+  {
+    "id": "other",
+    "name": "その他"
+  }
+]

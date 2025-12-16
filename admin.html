@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>管理（記事編集）- 社内ヘルプデスク Q&A</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header__left">
+      <div class="brand">
+        <div class="brand__logo" aria-hidden="true">HD</div>
+        <div class="brand__text">
+          <h1 class="title">管理（記事編集）</h1>
+          <div class="subtitle">「フォームで追加/編集」→「エクスポート」→ リポジトリへ反映（プロトタイプ運用）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="header__right">
+      <a class="btn btn--ghost" href="./index.html">トップへ戻る</a>
+      <a class="btn" href="/.auth/logout">サインアウト</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="card__title">記事一覧</div>
+      <div class="subtle">編集したら最後に「エクスポート」で <code>data/faqs.json</code> を更新してください。</div>
+
+      <div class="row row--wrap gap mt">
+        <div class="grow">
+          <label class="label" for="find">検索</label>
+          <input id="find" class="input" placeholder="タイトル / タグ / 担当で検索" />
+        </div>
+        <div class="w-220">
+          <label class="label" for="cat">カテゴリ</label>
+          <select id="cat" class="select"><option value="">すべて</option></select>
+        </div>
+        <div class="w-220">
+          <label class="label" for="owner">担当</label>
+          <input id="owner" class="input" placeholder="例：ヘルプデスク" />
+        </div>
+      </div>
+
+      <div class="row gap mt">
+        <button class="btn btn--primary" id="btnNew">新規作成</button>
+        <button class="btn" id="btnExport">エクスポート（faqs.json）</button>
+        <button class="btn btn--ghost" id="btnReload">再読み込み</button>
+        <div class="right subtle" id="status">-</div>
+      </div>
+
+      <div class="mt">
+        <div id="list" class="adminList"></div>
+      </div>
+    </section>
+
+    <section class="card" id="editorCard" hidden>
+      <div class="card__title">編集</div>
+
+      <div class="grid">
+        <div class="field">
+          <label class="label" for="eId">id（英数字・重複不可）</label>
+          <input id="eId" class="input" placeholder="例：teams-mic" />
+          <div class="hint">URLのハッシュ（#teams-mic）にも使います。</div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="eCat">カテゴリ</label>
+          <select id="eCat" class="select"></select>
+        </div>
+
+        <div class="field field--full">
+          <label class="label" for="eQ">質問（タイトル）</label>
+          <input id="eQ" class="input" placeholder="例：Teams会議でマイクが聞こえません" />
+        </div>
+
+        <div class="field field--full">
+          <label class="label" for="eA">回答（手順は 1. 2. 形式がおすすめ）</label>
+          <textarea id="eA" class="textarea" rows="10"></textarea>
+        </div>
+
+        <div class="field field--full">
+          <label class="label" for="eTags">タグ（カンマ区切り。同義語も入れる）</label>
+          <input id="eTags" class="input" placeholder="例：Teams,マイク,会議,音声,デバイス" />
+        </div>
+
+        <div class="field">
+          <label class="label" for="eOwner">担当</label>
+          <input id="eOwner" class="input" placeholder="例：ヘルプデスク" />
+        </div>
+
+        <div class="field">
+          <label class="label" for="eUpdated">更新日</label>
+          <input id="eUpdated" class="input" placeholder="YYYY-MM-DD" />
+        </div>
+      </div>
+
+      <div class="row gap mt">
+        <button class="btn btn--primary" id="btnSave">保存（一覧へ反映）</button>
+        <button class="btn btn--ghost" id="btnCancel">キャンセル</button>
+        <button class="btn btn--ghost" id="btnDelete">削除</button>
+        <div class="right subtle" id="eMeta"></div>
+      </div>
+
+      <hr class="sep" />
+
+      <div class="card__title">プレビュー</div>
+      <div id="preview" class="faqCard"></div>
+    </section>
+
+    <section class="card">
+      <div class="card__title">書き方テンプレ（誰でも分かる形）</div>
+      <ol class="list">
+        <li><b>結論</b>（最初に答えを1行）</li>
+        <li><b>手順</b>（1. 2. 3. の番号付き）</li>
+        <li><b>よくある落とし穴</b>（権限、VPN、端末差など）</li>
+        <li><b>それでも無理なら</b>（必要情報：エラー文、端末、発生日時、試したこと）</li>
+        <li><b>タグ</b>（同義語：例「サインイン,ログイン」）</li>
+      </ol>
+    </section>
+
+    <footer class="footer subtle">
+      <div>このページは <code>staticwebapp.config.json</code> で認証必須にする想定です。</div>
+    </footer>
+  </main>
+
+  <script src="./js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>社内ヘルプデスク Q&A</title>
+  <meta name="description" content="社内ヘルプデスクのFAQを検索し、解決できない場合は質問できます（プロトタイプ）。" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">本文へスキップ</a>
+
+  <header class="header">
+    <div class="header__left">
+      <div class="brand">
+        <div class="brand__logo" aria-hidden="true">HD</div>
+        <div class="brand__text">
+          <h1 class="title">社内ヘルプデスク Q&A</h1>
+          <div class="subtitle">まず検索。見つからなければ質問。回答はナレッジ化。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="header__right">
+      <div class="user" id="userBadge"></div>
+      <a class="btn" href="/.auth/login/aad" id="btnLogin">Microsoftでサインイン</a>
+      <a class="btn btn--ghost" href="/.auth/logout" id="btnLogout" hidden>サインアウト</a>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <section class="card card--hero">
+      <div class="hero">
+        <div class="hero__left">
+          <label class="label" for="q">検索</label>
+          <input id="q" class="input input--lg" type="search"
+                 placeholder="例：パスワード / VPN / Teams / プリンタ / 署名 / サインイン"
+                 autocomplete="off" />
+          <div class="hint">
+            コツ：言い換え（例：VPN=リモート接続、サインイン=ログイン、Teams=会議）。
+            入力中に候補を自動表示します。
+          </div>
+          <div class="chips" id="quickChips" aria-label="よく使う検索ワード"></div>
+        </div>
+
+        <div class="hero__right">
+          <div class="kpi">
+            <div class="kpi__item">
+              <div class="kpi__num" id="kpiFaq">-</div>
+              <div class="kpi__label">FAQ件数</div>
+            </div>
+            <div class="kpi__item">
+              <div class="kpi__num" id="kpiUpdated">-</div>
+              <div class="kpi__label">最終更新</div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" id="btnAskOpen">質問する</button>
+            <a class="btn btn--ghost" href="./admin.html" id="btnAdmin" hidden>管理（記事編集）</a>
+          </div>
+
+          <div class="callouts">
+            <div class="callout">
+              <div class="callout__title">緊急時</div>
+              <div class="callout__body">
+                フィッシングやアカウント不正が疑われる場合は、検索より先にヘルプデスクへ連絡してください。
+              </div>
+            </div>
+            <div class="callout">
+              <div class="callout__title">ショートカット</div>
+              <div class="callout__body">
+                <span class="kbd">/</span> 検索へフォーカス、
+                <span class="kbd">Esc</span> 画面を閉じる
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <div class="toolbar__left">
+          <div class="seg">
+            <button class="seg__btn seg__btn--active" data-view="all">すべて</button>
+            <button class="seg__btn" data-view="popular">よく見られる</button>
+            <button class="seg__btn" data-view="latest">最新更新</button>
+          </div>
+          <div class="filters">
+            <label class="label sr-only" for="cat">カテゴリ</label>
+            <select id="cat" class="select">
+              <option value="">カテゴリ：すべて</option>
+            </select>
+            <label class="label sr-only" for="sort">並び替え</label>
+            <select id="sort" class="select">
+              <option value="relevance">並び：関連度</option>
+              <option value="updatedAt">並び：更新日</option>
+              <option value="title">並び：タイトル</option>
+            </select>
+            <button class="btn btn--ghost" id="btnClear" title="条件クリア">条件クリア</button>
+          </div>
+        </div>
+        <div class="toolbar__right subtle" id="resultMeta">-</div>
+      </div>
+
+      <div id="results" class="results" aria-live="polite"></div>
+      <div class="empty" id="emptyState" hidden>
+        <div class="empty__title">一致するFAQが見つかりませんでした</div>
+        <div class="empty__body">
+          言い換え（例：VPN→リモート接続、サインイン→ログイン）を試すか、「質問する」から送ってください。
+        </div>
+        <button class="btn btn--primary" id="btnAskOpen2">質問する</button>
+      </div>
+    </section>
+
+    <section class="card" id="askSection" hidden>
+      <div class="card__title">質問する（ヘルプデスクへ）</div>
+      <div class="subtle">
+        プロトタイプではブラウザ内に保存されます。本番ではチケット/Teamsへ連携し、回答をFAQに反映します。
+      </div>
+
+      <form id="askForm" class="mt">
+        <div class="grid">
+          <div class="field">
+            <label class="label" for="askTitle">質問タイトル（必須）</label>
+            <input id="askTitle" class="input" required placeholder="例：Outlookの署名を変更したい" />
+          </div>
+
+          <div class="field">
+            <label class="label" for="askCat">カテゴリ（必須）</label>
+            <select id="askCat" class="select" required>
+              <option value="">選択してください</option>
+            </select>
+          </div>
+
+          <div class="field field--full">
+            <label class="label" for="askBody">詳細（任意）</label>
+            <textarea id="askBody" class="textarea" rows="6"
+              placeholder="状況、エラー文、端末種別（PC/スマホ）、いつから、操作手順、スクリーンショット有無、など"></textarea>
+            <div class="hint">
+              送信前チェック：エラー文をそのまま貼る／端末の種類／発生日時／自分で試したこと
+            </div>
+          </div>
+        </div>
+
+        <div class="row gap mt">
+          <button class="btn btn--primary" type="submit">送信（デモ）</button>
+          <button class="btn btn--ghost" type="button" id="btnAskClose">閉じる</button>
+          <button class="btn btn--ghost" type="button" id="btnShowMyQuestions">送信履歴</button>
+          <div class="right subtle" id="askMeta"></div>
+        </div>
+      </form>
+
+      <div id="myQuestions" class="mt" hidden></div>
+    </section>
+
+    <footer class="footer subtle">
+      <div>静的HTMLプロトタイプ / 検索・質問・フィードバックはデモ実装</div>
+      <div>Azure Static Web Apps 認証：<code>/.auth/login/aad</code> / <code>/.auth/me</code></div>
+    </footer>
+  </main>
+
+  <dialog class="modal" id="articleModal" aria-label="FAQ詳細">
+    <div class="modal__card">
+      <div class="modal__header">
+        <div class="modal__title" id="mTitle"></div>
+        <button class="btn btn--sm btn--ghost" id="btnModalClose" aria-label="閉じる">閉じる</button>
+      </div>
+      <div class="modal__meta" id="mMeta"></div>
+      <div class="modal__body" id="mBody"></div>
+      <div class="modal__footer">
+        <div class="modal__left">
+          <button class="btn btn--sm btn--ghost" id="btnCopyLink">リンクコピー</button>
+          <span class="subtle" id="copyMeta"></span>
+        </div>
+        <div class="modal__right">
+          <button class="btn btn--sm btn--ghost" id="btnYes">解決した</button>
+          <button class="btn btn--sm btn--ghost" id="btnNo">解決しなかった</button>
+          <span class="subtle" id="fbMeta"></span>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="tplFaqCard">
+    <article class="faqCard">
+      <div class="faqCard__top">
+        <div class="faqCard__q"></div>
+        <div class="faqCard__badges"></div>
+      </div>
+      <div class="faqCard__a"></div>
+      <div class="faqCard__bottom">
+        <button class="btn btn--sm btn--ghost btnOpen">詳細</button>
+        <span class="subtle right score"></span>
+      </div>
+    </article>
+  </template>
+
+  <script src="./js/app.js"></script>
+</body>
+</html>
